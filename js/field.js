@@ -12,18 +12,22 @@ const F={ev:0,shake:0,flash:0,flashC:'#fff',wx:[],p:{x:0,y:0,dir:'down',ox:0,oy:
   newSteps(){return rr(Math.floor(F.m.rate*.6),Math.floor(F.m.rate*1.7));},
   npc:id=>F.m.npcs.find(n=>n.id===id),addNpc(o){F.m.npc(o);},delNpc(id){F.m.npcs=F.m.npcs.filter(n=>n.id!==id);},
   face(id,d){(id==='player'?F.p:F.npc(id)).dir=d;},
-  async walk(id,path,sp=15){const a=id==='player'?F.p:F.npc(id);for(const c of path){const d={u:'up',d:'down',l:'left',r:'right'}[c],[dx,dy]=DV[d];a.dir=d;a.wk=1;a.x+=dx;a.y+=dy;await tween(sp,t=>{a.ox=-dx*16*(1-t);a.oy=-dy*16*(1-t);});a.ox=a.oy=0;a.wk=0;}},
+  async walk(id,path,sp=15){const a=id==='player'?F.p:F.npc(id);for(const c of path){const d={u:'up',d:'down',l:'left',r:'right'}[c],[dx,dy]=DV[d];a.dir=d;a.wk=1;a.x+=dx;a.y+=dy;a.ox=-dx*16;a.oy=-dy*16;await tween(sp,t=>{a.ox=-dx*16*(1-t);a.oy=-dy*16*(1-t);});a.ox=a.oy=0;a.wk=0;}},
   async run(fn){F.ev++;try{await fn();}catch(e){if(e!==ABORT)console.error(e);}F.ev--;},
   pass(x,y,npcs=true){const m=F.m;if(x<0||y<0||x>=m.w||y>=m.h)return false;if(m.solid(x,y))return false;if(npcs)for(const n of m.npcs)if(!n.hid&&n.x===x&&n.y===y)return false;return true;},
   update(){F.fr++;if(F.shake>0)F.shake--;if(F.flash>0)F.flash--;if(F.banner&&++F.banner.t>150)F.banner=null;F.weather();
-    for(const n of F.m.npcs){n.t++;if(n.wander&&!F.ev&&!n.wk&&n.t>90&&rnd(70)===0){if(n.hx===undefined){n.hx=n.x;n.hy=n.y;}const d=pick(Object.keys(DV)),x=n.x+DV[d][0],y=n.y+DV[d][1];n.dir=d;if(Math.abs(x-n.hx)<3&&Math.abs(y-n.hy)<3&&F.pass(x,y)&&!(F.p.x===x&&F.p.y===y)&&!F.m.warps[x+','+y]&&!(F.mv&&F.mv.x===x&&F.mv.y===y)){n.x=x;n.y=y;n.wk=1;tween(22,t=>{n.ox=-DV[d][0]*16*(1-t);n.oy=-DV[d][1]*16*(1-t);}).then(()=>n.wk=0);}}}
+    for(const n of F.m.npcs){n.t++;if(n.wander&&!F.ev&&!n.wk&&n.t>90&&rnd(70)===0){if(n.hx===undefined){n.hx=n.x;n.hy=n.y;}const d=pick(Object.keys(DV)),x=n.x+DV[d][0],y=n.y+DV[d][1];n.dir=d;if(Math.abs(x-n.hx)<3&&Math.abs(y-n.hy)<3&&F.pass(x,y)&&!(F.p.x===x&&F.p.y===y)&&!F.m.warps[x+','+y]&&!(F.mv&&F.mv.x===x&&F.mv.y===y)){n.x=x;n.y=y;n.wk=1;n.ox=-DV[d][0]*16;n.oy=-DV[d][1]*16;tween(22,t=>{n.ox=-DV[d][0]*16*(1-t);n.oy=-DV[d][1]*16*(1-t);}).then(()=>n.wk=0);}}}
     const p=F.p;
     if(F.mv){const v=F.mv;v.t+=1/v.sp;if(v.t>=1){p.x=v.x;p.y=v.y;p.ox=p.oy=0;F.mv=null;F.onStep(v);}else{p.ox=(v.x-p.x)*16*v.t;p.oy=(v.y-p.y)*16*v.t;}if(F.mv)return;}
     if(F.ev||UI.active||F!==scene)return;
     if(In.hit('ok')){F.action();return;}
     if(In.hit('cancel')){Snd.se('ok');F.run(mainMenu);return;}
     if(In.hit('R')&&F.m.id==='world'){F.showMap=!F.showMap;Snd.se('cur');}
-    for(const d in DV)if(In.d[d]){F.tryMove(d);break;}},
+    // 最後に押した向きを優先。歩いている間の短いタップも覚えておき、次の1歩に使う
+    let d=In.want&&(In.d[In.want]||In.wt>0)?In.want:null;if(!d)for(const k in DV)if(In.d[k]){d=k;break;}
+    if(!d)return;In.wt=0;F.tryMove(d);
+    // 壁に当たったら、指が傾いている側へ滑らせる（人や宝箱の前では止まる）
+    const a=In.alt;if(!F.mv&&a&&In.d[d]&&!G.veh){const x=p.x+DV[d][0],y=p.y+DV[d][1];if(!F.m.npcs.some(n=>!n.hid&&n.x===x&&n.y===y)&&!F.m.chests.some(c=>c.x===x&&c.y===y)&&F.m.at(x,y)!=='C'&&F.pass(p.x+DV[a][0],p.y+DV[a][1]))F.tryMove(a);}},
   tryMove(d){const p=F.p,[dx,dy]=DV[d],x=p.x+dx,y=p.y+dy,w=F.m.id==='world';p.dir=d;if(dx)p.sx=dx;let sp=(In.d.dash!==!!G.cfg.dash)?8:14;
     if(w&&G.veh==='air'){if(x<1||y<1||x>=F.m.w-1||y>=F.m.h-1)return;F.mv={x,y,t:0,sp:4};return;}
     if(w&&G.veh==='ship'){const c=F.m.at(x,y);if(x<1||y<1||x>=F.m.w-1||y>=F.m.h-1)return;if(c==='~'){F.mv={x,y,t:0,sp:7};return;}if(F.pass(x,y)){G.veh=null;F.music();F.mv={x,y,t:0,sp:14};}return;}
@@ -47,8 +51,8 @@ const F={ev:0,shake:0,flash:0,flashC:'#fff',wx:[],p:{x:0,y:0,dir:'down',ox:0,oy:
   weather(){const id=F.m.id,p=F.p;let k=null;if(id==='norn'||(id==='world'&&p.x>30&&p.y<16))k='snow';else if(id==='lune')k=P()>=2||P()===0?'leaf':'leaf';else if(F.m.theme==='fire')k='ember';else if(F.m.theme==='void')k='mote';else if(F.m.theme==='water'||F.m.theme==='wind')k='dust';if(!k)return;
     if(F.wx.length<(k==='snow'?70:k==='leaf'?(P()>=2?12:0):26)&&rnd(3)===0)F.wx.push({x:rnd(W+80)-20,y:k==='ember'||k==='mote'?H+4:k==='dust'?rnd(H):-4,k,s:Math.random(),t:0});
     F.wx=F.wx.filter(w=>{w.t++;if(w.k==='snow'){w.y+=.5+w.s*.8;w.x+=Math.sin(w.t*.03+w.s*9)*.4-.2;}else if(w.k==='leaf'){w.y+=.5+w.s*.4;w.x-=.7+Math.sin(w.t*.05)*.6;}else if(w.k==='dust'){w.x+=Math.sin(w.t*.01+w.s*9)*.2;w.y-=.08;if(w.t>300)return false;}else{w.y-=.4+w.s*.7;w.x+=Math.sin(w.t*.04+w.s*9)*.5;}return w.y<H+8&&w.y>-8&&w.x>-30;});},
-  cam(){const m=F.m,mw=m.w*16,mh=m.h*16,px=F.p.x*16+8+F.p.ox,py=F.p.y*16+4+F.p.oy;return[mw<W?(mw-W)/2:clamp(px-W/2,0,mw-W),mh<H?(mh-H)/2:clamp(py-H/2,0,mh-H)];},
-  actor(a,look,cx,cy,moving){const L=charSprites(look),im=(a.dir==='left'||a.dir==='right'?L.s:a.dir==='up'?L.b:L.f)[moving?[0,1,0,2][Math.floor(F.fr/6)%4]:0];const x=a.x*16+8+a.ox-cx,y=a.y*16+15+a.oy-cy;C.fillStyle='rgba(0,0,20,.3)';C.beginPath();C.ellipse(x,y-1,6,2.4,0,0,TAU);C.fill();spr(im,x-16,y-36+(moving&&Math.floor(F.fr/6)%2?-.7:0),{flip:a.dir==='right'});},
+  cam(){const m=F.m,mw=m.w*16,mh=m.h*16,px=F.p.x*16+8+F.p.ox,py=F.p.y*16+4+F.p.oy;const q=v=>Math.round(v*S)/S;return[q(mw<W?(mw-W)/2:clamp(px-W/2,0,mw-W)),q(mh<H?(mh-H)/2:clamp(py-H/2,0,mh-H))];},
+  actor(a,look,cx,cy,moving){const L=charSprites(look),im=(a.dir==='left'||a.dir==='right'?L.s:a.dir==='up'?L.b:L.f)[moving?[0,1,0,2][Math.floor(F.fr/6)%4]:0];const x=Math.round((a.x*16+8+a.ox-cx)*S)/S,y=Math.round((a.y*16+15+a.oy-cy)*S)/S;C.fillStyle='rgba(0,0,20,.3)';C.beginPath();C.ellipse(x,y-1,6,2.4,0,0,TAU);C.fill();spr(im,x-16,y-36+(moving&&Math.floor(F.fr/6)%2?-.7:0),{flip:a.dir==='right'});},
   draw(){const m=F.m;if(m.id==='world'&&G.veh==='air')return F.drawAir();let[cx,cy]=F.cam();if(F.shake>0){cx+=Math.sin(F.shake*2.1)*2;cy+=Math.cos(F.shake*2.7)*1.4;}
     C.fillStyle='#04040a';C.fillRect(0,0,W,H);const G0=m.im.g,sx=Math.max(0,cx),sy=Math.max(0,cy),dx=Math.max(0,-cx),dy=Math.max(0,-cy),bw=Math.min(G0.lw-sx,W-dx),bh=Math.min(G0.lh-sy,H-dy);C.imageSmoothingEnabled=true;C.imageSmoothingQuality=S<TK?'medium':'low';if(bw>0&&bh>0)C.drawImage(G0,sx*TK,sy*TK,bw*TK,bh*TK,dx,dy,bw,bh);
     const x0=Math.max(0,cx>>4),y0=Math.max(0,cy>>4),x1=Math.min(m.w-1,(cx+W)>>4),y1=Math.min(m.h-1,(cy+H)>>4),t=F.fr;

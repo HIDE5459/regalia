@@ -66,8 +66,8 @@ function hand(x,y,a=1){if(!_hand)_hand=obj(18,14,(k,g)=>(g.translate(18,0),g.sca
   spr(_hand,x-14+Math.sin(FR*.15)*.9,y-1,{a,s:.9});}
 // ----- 入力 -----
 const KEY={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyZ:'ok',Enter:'ok',Space:'ok',KeyX:'cancel',Escape:'cancel',Backspace:'cancel',ShiftLeft:'dash',ShiftRight:'dash',KeyC:'dash',KeyQ:'L',KeyE:'R'};
-const In={d:{},h:{},t:{},src:{},
-  set(k,on,src='kb'){const s=In.src[k]||(In.src[k]={});if(on)s[src]=1;else delete s[src];const v=Object.keys(s).length>0;if(v&&!In.d[k]){In.h[k]=1;In.t[k]=0;}In.d[k]=v;},
+const In={d:{},h:{},t:{},src:{},want:null,wt:0,alt:null,
+  set(k,on,src='kb'){const s=In.src[k]||(In.src[k]={});if(on)s[src]=1;else delete s[src];const v=Object.keys(s).length>0;if(v&&!In.d[k]){In.h[k]=1;In.t[k]=0;if(k==='up'||k==='down'||k==='left'||k==='right'){In.want=k;In.wt=16;}}In.d[k]=v;},
   hit:k=>!!In.h[k],
   rep:k=>In.h[k]||(In.d[k]&&In.t[k]>16&&In.t[k]%4===0),
   post(){In.h={};for(const k in In.d)if(In.d[k])In.t[k]=(In.t[k]||0)+1;}};
@@ -144,7 +144,7 @@ const _glow={};
 function glow(x,y,r,c,a=1){if(!_glow[c]){const k=mkCanvas(64,64),g=k.getContext('2d'),q=hex(c),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,css(q,1));gr.addColorStop(.4,css(q,.4));gr.addColorStop(1,css(q,0));g.fillStyle=gr;g.fillRect(0,0,64,64);_glow[c]=k;}
   C.save();C.globalCompositeOperation='lighter';C.globalAlpha=clamp(a,0,1);C.imageSmoothingEnabled=true;C.drawImage(_glow[c],x-r,y-r,r*2,r*2);C.restore();}
 let scene=null;
-function step(){FR++;pollPad();if(TOUCH)touchTick();
+function step(){FR++;pollPad();if(In.wt>0)In.wt--;if(TOUCH)touchTick();
   for(let i=Tm.length-1;i>=0;i--)if(--Tm[i].n<=0){const t=Tm.splice(i,1)[0];t.r();}
   for(let i=Anim.length-1;i>=0;i--){const f=Anim[i];if(f()){const k=Anim.indexOf(f);if(k>=0)Anim.splice(k,1);}}
   PT.update();UI.update();if(scene)scene.update();In.post();}

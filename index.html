@@ -23,12 +23,18 @@ canvas{display:block;box-shadow:0 0 80px #1a2a6055}
 #rail{position:fixed;right:calc(var(--cr) + 3px);top:calc(env(safe-area-inset-top) + 8px);bottom:calc(env(safe-area-inset-bottom) + 176px);width:66px;display:flex;flex-direction:column;gap:7px}
 #rail .b{flex:1;max-height:50px;min-height:0}
 #dp{position:fixed;left:calc(env(safe-area-inset-left) + 16px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:136px;height:136px;border-radius:50%;background:radial-gradient(#22307a50,#0c143c66);border:2px solid #dfe6ff60;box-sizing:border-box;opacity:0;pointer-events:none;transition:opacity .15s}
-.fd #dp{opacity:.8;pointer-events:auto}
+.fd #dp{opacity:.92;pointer-events:auto}
 body.qty:not(.port) #rail{left:calc(env(safe-area-inset-left) + 16px);right:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 16px);width:148px;display:grid;grid-template-columns:1fr 1fr}
 body.qty:not(.port) #rail .b:nth-child(3){order:1}
 body.qty:not(.port) #rail .b{height:58px;max-height:none;font-size:17px}
+#dp::before{content:"";position:absolute;inset:-16px;border-radius:50%}
+#dp i{position:absolute;width:32%;height:32%;box-sizing:border-box;background:linear-gradient(#3b56ccc0,#16205cc0);border:1.5px solid #c4d0ff90;border-radius:10px;pointer-events:none}
+#dp i::after{content:"";position:absolute;inset:30%;background:#eef2ff;clip-path:polygon(50% 8%,100% 92%,0 92%)}
+#dp i[data-d=up]{left:34%;top:4%}#dp i[data-d=down]{left:34%;bottom:4%}#dp i[data-d=left]{left:4%;top:34%}#dp i[data-d=right]{right:4%;top:34%}
+#dp i[data-d=down]::after{transform:rotate(180deg)}#dp i[data-d=left]::after{transform:rotate(-90deg)}#dp i[data-d=right]::after{transform:rotate(90deg)}
+#dp i.on{background:#8fa8ff}
 #st{position:fixed;left:0;top:0;width:110px;height:110px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff40;box-sizing:border-box;pointer-events:none}
-#st i,#dp i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#ffffff66}
+#st i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#ffffff66}
 .port #dp{left:22px;bottom:calc(env(safe-area-inset-bottom) + 34px);width:min(44vw,180px);height:min(44vw,180px);background:radial-gradient(#22307a80,#0c143c80);opacity:1;pointer-events:auto}
 .port #bo{right:22px;bottom:calc(env(safe-area-inset-bottom) + 112px);width:92px;height:92px;font-size:18px}
 .port #bc{right:88px;bottom:calc(env(safe-area-inset-bottom) + 24px);width:80px;height:80px;font-size:13px}
@@ -36,7 +42,7 @@ body.qty:not(.port) #rail .b{height:58px;max-height:none;font-size:17px}
 .port #rail .b{flex:1;max-width:120px;height:46px;max-height:none;font-size:15px}
 </style></head><body>
 <div id="safe"></div><div id="wrap"><canvas id="cv"></canvas></div>
-<div id="pad"><div id="dp"><i></i></div><div id="rail"></div><div id="bo" class="b">決定</div><div id="bc" class="b">キャンセル</div></div><div id="st"><i></i></div>
+<div id="pad"><div id="dp"><i data-d="up"></i><i data-d="down"></i><i data-d="left"></i><i data-d="right"></i></div><div id="rail"></div><div id="bo" class="b">決定</div><div id="bc" class="b">キャンセル</div></div><div id="st"><i></i></div>
 <script src="js/core.js"></script><script src="js/audio.js"></script><script src="js/hero.js"></script><script src="js/art.js"></script>
 <script src="js/monsters.js"></script><script src="js/data.js"></script><script src="js/maps.js"></script>
 <script src="js/field.js"></script><script src="js/battle.js"></script><script src="js/menu.js"></script><script src="js/touch.js"></script><script src="js/main.js"></script>

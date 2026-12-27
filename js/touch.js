@@ -19,7 +19,7 @@ function tcTarget(l,x,y){let b=null,d=46;for(const s of['e','p'])for(const u of 
   if(!b)return false;const i=(b[0]==='e'?l.e:l.p).indexOf(b[1]);if(l.side!==b[0]||l.i!==i){l.side=b[0];l.i=i;Snd.se('cur');}return true;}
 function tcDown(e){if(Tc.g)return;const[x,y]=tcPos(e),m=tcMode(),a=UI.active,g=Tc.g={id:e.pointerId,m,a,x,y,sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,t:performance.now(),far:0};
   if(m==='ok')In.set('ok',1,'tc');else if(m==='list'){g.i0=a.idx;g.y0=y;g.t0=a.top;const r=tcRow(a,x,y);g.in=r>=0;if(g.in)tcSel(a,r);}else if(m==='target'&&!a.fix&&!a.all)g.in=tcTarget(a,x,y);}
-function tcMove(e){const g=Tc.g;if(!g||g.id!==e.pointerId)return;g.cx=e.clientX;g.cy=e.clientY;[g.x,g.y]=tcPos(e);g.far=Math.max(g.far,Math.hypot(g.cx-g.sx,g.cy-g.sy));if(UI.active!==g.a)return;
+function tcMove(e){const g=Tc.g;if(!g||g.id!==e.pointerId)return;g.cx=e.clientX;g.cy=e.clientY;[g.x,g.y]=tcPos(e);const gx=g.cx-g.sx,gy=g.cy-g.sy,gm=Math.hypot(gx,gy);g.far=Math.max(g.far,gm);if(g.m==='field'&&gm>52){g.sx=g.cx-gx/gm*52;g.sy=g.cy-gy/gm*52;}if(UI.active!==g.a)return;
   if(g.m==='list'&&g.a.items.length>g.a.rows*g.a.cols){// 長い一覧は、なぞるとスクロール
     const l=g.a,dy=g.y-g.y0;if(!g.scr&&Math.abs(dy)>7&&g.far>12)g.scr=1;if(g.scr){g.in=false;const mx=Math.ceil(l.items.length/l.cols)-l.rows,t=clamp(g.t0-Math.round(dy/Math.min(l.rh,16)),0,mx);if(t!==l.top){const row=Math.floor(l.idx/l.cols),c=l.idx%l.cols;l.top=t;tcSel(l,Math.min(l.items.length-1,clamp(row,t,t+l.rows-1)*l.cols+c));}}return;}
   if(g.m==='list'){const r=tcRow(g.a,g.x,g.y);g.in=r>=0;if(g.in)tcSel(g.a,r);}else if(g.m==='target'&&!g.a.fix&&!g.a.all)g.in=tcTarget(g.a,g.x,g.y);}
@@ -30,7 +30,11 @@ function tcUp(e,cancel){const g=Tc.g;if(!g||g.id!==e.pointerId)return;Tc.g=null;
   else if(g.m==='qty')In.h.ok=1;}
 // 隣の人や宝箱に触れたら、そちらを向く
 function tcFace(x,y){if(G.veh)return;const[cx,cy]=F.cam(),p=F.p,m=F.m;for(const d in DV){let X=p.x+DV[d][0],Y=p.y+DV[d][1];if(m.at(X,Y)==='C'){X+=DV[d][0];Y+=DV[d][1];}const has=m.npcs.some(n=>n.x===X&&n.y===Y&&n.talk)||m.chests.some(c=>c.x===X&&c.y===Y);if(has&&Math.abs(X*16+8-cx-x)<12&&y>Y*16-cy-24&&y<Y*16-cy+20){p.dir=d;return;}}}
-function tcStick(x,y,on){const m=Math.hypot(x,y),v=on&&m>13?(Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down')):null;for(const d in DV)In.set(d,d===v,'tc');In.set('dash',!!v&&(m>56)!==!!G.cfg.dash,'tc');}
+// 指の向きを4方向に直す。斜め付近でぶれないよう、今の向きから変えるには少し余分な傾きを必要とする
+function tcDir(x,y,dead,prev){const ax=Math.abs(x),ay=Math.abs(y);if(Math.hypot(x,y)<=dead)return[null,null];const pv=prev==='up'||prev==='down',bias=!prev?1:pv?.72:1.38,h=ax*bias>ay,H=x<0?'left':'right',V=y<0?'up':'down';
+  return h?[H,ay>ax*.35?V:null]:[V,ax>ay*.35?H:null];}
+function tcHold(d,alt,src){for(const k in DV)if(k!==d)In.set(k,0,src);if(d)In.set(d,1,src);In.alt=d?alt:null;Tc.dir=d;}
+function tcStick(x,y,on){const[d,a]=on?tcDir(x,y,12,Tc.dir):[null,null];tcHold(d,a,'tc');In.set('dash',!!d&&(Math.hypot(x,y)>40)!==!!G.cfg.dash,'tc');}
 // 画面の状態に合わせて右側のボタンを出し分ける
 function tcExtras(){const a=UI.active,m=tcMode();if(m==='list'&&a.bt)return[['left','逃げる'],['right','防御'],['dash','交代']];if(m==='target')return a.can&&!a.fix?[['L',a.all?'単体':'全体']]:[];if(m==='qty')return[['right','+10'],['up','+1'],['down','−1'],['left','−10']];
   const r=[];if(a&&a.lr)r.push(['L','前の人'],['R','次の人']);if(m==='list'&&a.alt)r.push(['dash','最強']);if(m==='field'&&F.m.id==='world'&&!G.veh)r.push(['R','地図']);return r;}
@@ -48,10 +52,12 @@ function initTouch(){const wrap=$id('wrap');
   addEventListener('pointerdown',e=>{if(e.pointerType==='touch')use();},true);
   wrap.addEventListener('pointerdown',e=>{if(!TOUCH)return;e.preventDefault();try{wrap.setPointerCapture(e.pointerId);}catch(_){}tcDown(e);});wrap.addEventListener('pointermove',tcMove);wrap.addEventListener('pointerup',e=>tcUp(e));wrap.addEventListener('pointercancel',e=>tcUp(e,1));
   for(const[id,k]of[['bo','ok'],['bc','cancel']]){const b=$id(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');In.set(k,1,'t');});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>{b.classList.remove('on');In.set(k,0,'t');});}
-  const dp=$id('dp'),kn=dp.firstElementChild,D=['up','down','left','right'];const mv=e=>{const r=dp.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=Math.hypot(x,y);let k=null;if(m>14)k=Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');const q=Math.min(1,r.width*.34/(m||1));kn.style.transform=`translate(${x*q}px,${y*q}px)`;D.forEach(d=>In.set(d,d===k,'t'));In.set('dash',tcMode()==='field'&&!!k&&(m>r.width*.42)!==!!G.cfg.dash,'t');};
-  let pid=null;dp.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{dp.setPointerCapture(pid);}catch(_){}mv(e);});dp.addEventListener('pointermove',e=>{if(e.pointerId===pid)mv(e);});for(const n of['pointerup','pointercancel'])dp.addEventListener(n,()=>{pid=null;kn.style.transform='';D.concat('dash').forEach(d=>In.set(d,0,'t'));});
+  // 十字キー：押した場所の向きへ走る。指を離さず滑らせて向きを変えられる
+  const dp=$id('dp');let pid=null;const show=()=>{for(const e of dp.children)e.classList.toggle('on',e.dataset.d===Tc.dir&&pid!==null);};
+  const mv=e=>{const r=dp.getBoundingClientRect(),[d,a]=tcDir(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,r.width*.07,Tc.dir);tcHold(d,a,'t');In.set('dash',tcMode()==='field'&&!!d&&!G.cfg.dash,'t');show();};
+  dp.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;Tc.dir=null;try{dp.setPointerCapture(pid);}catch(_){}mv(e);});dp.addEventListener('pointermove',e=>{if(e.pointerId===pid)mv(e);});for(const n of['pointerup','pointercancel'])dp.addEventListener(n,e=>{if(e.pointerId!==pid)return;pid=null;tcHold(null,null,'t');In.set('dash',0,'t');show();});
   // iOSは指を離した時にしか音を出す許可をくれない
   for(const n of['touchend','pointerup','click'])addEventListener(n,()=>Snd.unlock());for(const n of['contextmenu','gesturestart','dblclick'])addEventListener(n,e=>e.preventDefault());addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){Tc.g=null;for(const k in In.d){In.src[k]={};In.d[k]=false;}if(scene===F&&F.m&&!F.ev&&!UI.active&&!F.mv&&G.party.length)saveGame(0,1);if(Snd.ac)Snd.ac.suspend();}else if(Snd.ac)Snd.ac.resume();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){Tc.g=null;for(const k in In.d){In.src[k]={};In.d[k]=false;}In.alt=null;In.wt=0;Tc.dir=null;if(scene===F&&F.m&&!F.ev&&!UI.active&&!F.mv&&G.party.length)saveGame(0,1);if(Snd.ac)Snd.ac.suspend();}else if(Snd.ac)Snd.ac.resume();});
   addEventListener('orientationchange',()=>setTimeout(resize,250));
   if('serviceWorker'in navigator&&(location.protocol==='https:'))navigator.serviceWorker.register('sw.js').catch(()=>{});}
