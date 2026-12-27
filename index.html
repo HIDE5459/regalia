@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><script>if(/\/regalia$/.test(location.pathname))location.replace(location.pathname+'/')</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>晶律のレガリア</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500&family=Shippori+Mincho:wght@800&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<meta name="theme-color" content="#05060c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="レガリア">
+<style>
+html,body{margin:0;height:100%;background:#05060c;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;box-shadow:0 0 80px #1a2a6055}
+#safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#pad,#st{display:none}
+.touch canvas{position:absolute}.touch #pad{display:block}
+.b{border:1.5px solid #aebcf080;background:linear-gradient(#2b45b8b0,#0a1248b0);color:#eef2ff;border-radius:14px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font:600 13px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;text-align:center}
+.b.on{background:#7f9cffb0}
+#bo,#bc{position:fixed;border-radius:50%}
+#bc.dim{opacity:.4}
+#bo{right:var(--cr);bottom:calc(env(safe-area-inset-bottom) + 14px);width:72px;height:72px;font-size:17px}
+#bc{right:calc(var(--cr) + 3px);bottom:calc(env(safe-area-inset-bottom) + 98px);width:66px;height:66px;font-size:11px}
+#rail{position:fixed;right:calc(var(--cr) + 3px);top:calc(env(safe-area-inset-top) + 8px);bottom:calc(env(safe-area-inset-bottom) + 176px);width:66px;display:flex;flex-direction:column;gap:7px}
+#rail .b{flex:1;max-height:50px;min-height:0}
+#dp{position:fixed;left:calc(env(safe-area-inset-left) + 16px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:136px;height:136px;border-radius:50%;background:radial-gradient(#22307a50,#0c143c66);border:2px solid #dfe6ff60;box-sizing:border-box;opacity:0;pointer-events:none;transition:opacity .15s}
+.fd #dp{opacity:.8;pointer-events:auto}
+body.qty:not(.port) #rail{left:calc(env(safe-area-inset-left) + 16px);right:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 16px);width:148px;display:grid;grid-template-columns:1fr 1fr}
+body.qty:not(.port) #rail .b:nth-child(3){order:1}
+body.qty:not(.port) #rail .b{height:58px;max-height:none;font-size:17px}
+#st{position:fixed;left:0;top:0;width:110px;height:110px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff40;box-sizing:border-box;pointer-events:none}
+#st i,#dp i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#ffffff66}
+.port #dp{left:22px;bottom:calc(env(safe-area-inset-bottom) + 34px);width:min(44vw,180px);height:min(44vw,180px);background:radial-gradient(#22307a80,#0c143c80);opacity:1;pointer-events:auto}
+.port #bo{right:22px;bottom:calc(env(safe-area-inset-bottom) + 112px);width:92px;height:92px;font-size:18px}
+.port #bc{right:88px;bottom:calc(env(safe-area-inset-bottom) + 24px);width:80px;height:80px;font-size:13px}
+.port #rail{top:var(--ry);bottom:auto;left:10px;right:10px;width:auto;flex-direction:row;justify-content:center}
+.port #rail .b{flex:1;max-width:120px;height:46px;max-height:none;font-size:15px}
+</style></head><body>
+<div id="safe"></div><div id="wrap"><canvas id="cv"></canvas></div>
+<div id="pad"><div id="dp"><i></i></div><div id="rail"></div><div id="bo" class="b">決定</div><div id="bc" class="b">キャンセル</div></div><div id="st"><i></i></div>
+<script src="js/core.js"></script><script src="js/audio.js"></script><script src="js/hero.js"></script><script src="js/art.js"></script>
+<script src="js/monsters.js"></script><script src="js/data.js"></script><script src="js/maps.js"></script>
+<script src="js/field.js"></script><script src="js/battle.js"></script><script src="js/menu.js"></script><script src="js/touch.js"></script><script src="js/main.js"></script>
+</body></html>
