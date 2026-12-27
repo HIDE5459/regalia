@@ -57,7 +57,9 @@ function initTouch(){const wrap=$id('wrap');
   const mv=e=>{const r=dp.getBoundingClientRect(),[d,a]=tcDir(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,r.width*.07,Tc.dir);tcHold(d,a,'t');In.set('dash',tcMode()==='field'&&!!d,'t');show();};
   dp.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;Tc.dir=null;try{dp.setPointerCapture(pid);}catch(_){}mv(e);});dp.addEventListener('pointermove',e=>{if(e.pointerId===pid)mv(e);});for(const n of['pointerup','pointercancel'])dp.addEventListener(n,e=>{if(e.pointerId!==pid)return;pid=null;tcHold(null,null,'t');In.set('dash',0,'t');show();});
   // iOSは指を離した時にしか音を出す許可をくれない
-  for(const n of['touchend','pointerup','click'])addEventListener(n,()=>Snd.unlock());for(const n of['contextmenu','gesturestart','dblclick'])addEventListener(n,e=>e.preventDefault());addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  for(const n of['touchend','pointerup','click'])addEventListener(n,()=>Snd.unlock());for(const n of['contextmenu','gesturestart','dblclick'])addEventListener(n,e=>{if(!(e.target&&e.target.closest&&e.target.closest('#nm')))e.preventDefault();});const inForm=e=>e.target&&e.target.closest&&e.target.closest('#nm');addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  // 名前の入力欄以外では、長押しや2度押しによる文字選択・ペーストのメニューを出させない
+  for(const n of['touchstart','selectstart'])document.addEventListener(n,e=>{if(!inForm(e)&&e.cancelable)e.preventDefault();},{passive:false});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){Tc.g=null;for(const k in In.d){In.src[k]={};In.d[k]=false;}In.alt=null;In.wt=0;Tc.dir=null;if(!UI.active){F.sv=1;F.auto();}if(Snd.el)Snd.el.pause();if(Snd.ac)Snd.ac.suspend();}else Snd.wake();});
   addEventListener('orientationchange',()=>setTimeout(resize,250));
   if('serviceWorker'in navigator&&(location.protocol==='https:'))navigator.serviceWorker.register('sw.js').catch(()=>{});}

@@ -231,5 +231,5 @@ function bestEquip(c){for(const s of['w','s','h','b'])if(c.eq[s]){addItem(c.eq[s
 function addItem(i,n=1){G.items[i]=Math.min(99,(G.items[i]||0)+n);if(G.items[i]<=0)delete G.items[i];}
 const party=()=>G.party.map(i=>G.ch[i]);
 function newChar(id,lv){const c={id,lv,exp:expAt(lv),job:'free',jobs:{},free:[null,null],eq:{w:null,s:null,h:null,b:null,a:null},back:false,hp:1,mp:1,learned:[]};return c;}
-function joinChar(id,lv,eq){const c=newChar(id,lv);Object.assign(c.eq,eq);G.ch[id]=c;G.party.push(id);const s=stats(c);c.hp=s.mhp;c.mp=s.mmp;return c;}
+function joinChar(id,lv,eq){const c=newChar(id,lv);Object.assign(c.eq,eq);G.ch[id]=c;if(!G.party.includes(id))G.party.push(id);const s=stats(c);c.hp=s.mhp;c.mp=s.mmp;return c;}
 function healAll(){for(const c of party()){const s=stats(c);c.hp=s.mhp;c.mp=s.mmp;}}
