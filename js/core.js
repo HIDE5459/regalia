@@ -40,7 +40,7 @@ let cv,C,S=3,FR=0;
 let TOUCH=false;const PHONE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
 function resize(){const d=window.devicePixelRatio||1,b=TOUCH?touchBox(innerWidth,innerHeight):{w:innerWidth,h:innerHeight},k=Math.min(b.w/W,b.h/H);S=clamp(Math.round(k*d),2,8);cv.width=W*S;cv.height=H*S;cv.style.width=Math.floor(W*k)+'px';cv.style.height=Math.floor(H*k)+'px';if(TOUCH){cv.style.left=b.left+'px';cv.style.top=b.top+'px';}}
 // タッチ操作の時だけ差し替える案内文
-const TT={'決定キー（Z / Enter）を押してください':'画面にタッチしてスタート','移動:矢印/WASD　決定:Z/Enter　メニュー・戻る:X/Esc　ダッシュ:Shift':'指で引いて移動（大きく引くとダッシュ）　軽くタッチで話す・調べる','決定:早送り　戻る:スキップ':'決定を押し続けて早送り　キャンセルでスキップ','決定: 着陸':'タッチで着陸','決定: 飛空艇に乗る':'タッチで飛空艇に乗る','← にげる　→ ぼうぎょ　Shift 交代':'','L/R 交代':'','Shift: 最強装備　L/R: 交代':'','←→ 全体/単体':'','←→で変更':'左右をタッチで変更','↑↓±1 ←→±10':'数を決めて画面をタッチ'};
+const TT={'決定キー（Z / Enter）を押してください':'画面にタッチしてスタート','移動:矢印/WASD　決定:Z/Enter　メニュー・戻る:X/Esc　ダッシュ:Shift':'指で引いて移動（大きく引くとダッシュ）　軽くタッチで話す・調べる','決定:早送り　戻る:スキップ':'決定を押し続けて早送り　キャンセルでスキップ','決定: 着陸':'タッチで着陸','決定: 飛空艇に乗る':'タッチで飛空艇に乗る','← にげる　→ ぼうぎょ　Shift 交代':'','L/R 交代':'','Shift: 最強装備　L/R: 交代':'','←→ 全体/単体':'','←→で変更':'◀ ▶をタッチ・音量はなぞって変更','↑↓±1 ←→±10':'数を決めて画面をタッチ'};
 function spr(img,x,y,o={}){if(!img)return;C.save();C.imageSmoothingEnabled=!!o.smooth;if(o.a!==undefined)C.globalAlpha=clamp(o.a,0,1);if(o.add)C.globalCompositeOperation='lighter';
   const s=o.s||1,w=iw(img),h=ih(img);if(img.lw){C.imageSmoothingEnabled=true;C.imageSmoothingQuality='medium';}C.translate(x+w/2*s,y+h/2*s);if(o.rot)C.rotate(o.rot);C.scale(o.flip?-s:s,s*(o.sy||1));C.drawImage(img,-w/2,-h/2,w,h);C.restore();}
 const iw=i=>i.lw||i.width,ih=i=>i.lh||i.height;

@@ -40,7 +40,7 @@ const Snd={ac:null,cur:null,want:null,
     const nb=Snd.nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
     const pw=duty=>{const re=new Float32Array(24),im=new Float32Array(24);for(let i=1;i<24;i++)im[i]=2/(i*Math.PI)*Math.sin(i*Math.PI*duty);return ac.createPeriodicWave(re,im);};Snd.p25=pw(.25);Snd.p50=pw(.5);
     Snd.wake();Snd.vol();setInterval(()=>Snd.tick(),60);if(Snd.want){const w=Snd.want;Snd.want=null;Snd.bgm(w);}},
-  vol(){if(!Snd.ac)return;Snd.mus.gain.value=(G.cfg.bgm??7)/10*.75;Snd.sfx.gain.value=(G.cfg.se??7)/10*.8;},
+  vol(){if(!Snd.ac)return;const q=(p,v)=>{p.cancelScheduledValues(0);p.value=Math.pow(clamp(v,0,10)/10,1.7);};q(Snd.mus.gain,G.cfg.bgm??7);q(Snd.sfx.gain,G.cfg.se??7);/* 耳の感じ方に合わせ、1段ごとの差をはっきりさせる */},
   bgm(n){if(Snd.want===n)return;Snd.want=n;if(!Snd.ac)return;const t=Snd.ac.currentTime;if(Snd.cur){const g=Snd.cur.g;g.gain.setTargetAtTime(0,t,.12);setTimeout(()=>g.disconnect(),900);Snd.cur=null;}
     if(!n||!SONGS[n])return;const s=compile(n),g=Snd.ac.createGain(),v=Snd.ac.createGain();g.connect(Snd.mus);v.gain.value=['harp','cave','pad'].includes(SONGS[n].st)?.8:.35;v.connect(Snd.rev);g.connect(v);Snd.cur={s,g,i:0,t0:t+.12};},
   tick(){const c=Snd.cur;if(!c)return;const lim=Snd.ac.currentTime+.25,sp=60/c.s.bpm;let guard=0;
