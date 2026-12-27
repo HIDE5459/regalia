@@ -58,6 +58,6 @@ function initTouch(){const wrap=$id('wrap');
   dp.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;Tc.dir=null;try{dp.setPointerCapture(pid);}catch(_){}mv(e);});dp.addEventListener('pointermove',e=>{if(e.pointerId===pid)mv(e);});for(const n of['pointerup','pointercancel'])dp.addEventListener(n,e=>{if(e.pointerId!==pid)return;pid=null;tcHold(null,null,'t');In.set('dash',0,'t');show();});
   // iOSは指を離した時にしか音を出す許可をくれない
   for(const n of['touchend','pointerup','click'])addEventListener(n,()=>Snd.unlock());for(const n of['contextmenu','gesturestart','dblclick'])addEventListener(n,e=>e.preventDefault());addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){Tc.g=null;for(const k in In.d){In.src[k]={};In.d[k]=false;}In.alt=null;In.wt=0;Tc.dir=null;if(scene===F&&F.m&&!F.ev&&!UI.active&&!F.mv&&G.party.length)saveGame(0,1);if(Snd.ac)Snd.ac.suspend();}else if(Snd.ac)Snd.ac.resume();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){Tc.g=null;for(const k in In.d){In.src[k]={};In.d[k]=false;}In.alt=null;In.wt=0;Tc.dir=null;if(scene===F&&F.m&&!F.ev&&!UI.active&&!F.mv&&G.party.length)saveGame(0,1);if(Snd.el)Snd.el.pause();if(Snd.ac)Snd.ac.suspend();}else Snd.wake();});
   addEventListener('orientationchange',()=>setTimeout(resize,250));
   if('serviceWorker'in navigator&&(location.protocol==='https:'))navigator.serviceWorker.register('sw.js').catch(()=>{});}

@@ -23,14 +23,23 @@ sky:{bpm:138,st:'march',li:'lead',ch:'E B/D+ C+m A E/G+ A B B C+m G+m A E A B E 
 snow:{bpm:80,st:'harp',li:'flute',ch:'Bm G D A Bm G Em F+7',mel:`f+5/2 d5/4 b4/4 b4/4 d5/4 g5/2 f+5/4. e5 d5/2 c+5/2. e5/4 d5/4 f+5/4 b5/2 b5/4. a5 g5/4 d5/4 e5/4 g5/4 b5/4 g5/4 f+5/2 a+4/2`},
 };
 const Snd={ac:null,cur:null,want:null,
-  unlock(){if(Snd.ac){if(Snd.ac.state==='suspended')Snd.ac.resume();return;}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=Snd.ac=new A();
+  // iPhoneは標準だと消音スイッチでWebの音を止めるので、音楽再生として扱ってもらう（古いiOSは無音の<audio>を流して同じ効果を得る）
+  session(){try{if(navigator.audioSession){if(navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';return;}}catch(e){}
+    if(!/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent||'')||!(navigator.maxTouchPoints>1))return;
+    if(!Snd.el){const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),s=(o,t)=>{for(let i=0;i<4;i++)b[o+i]=t.charCodeAt(i);};s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);
+      const a=Snd.el=document.createElement('audio');a.loop=true;a.setAttribute('playsinline','');a.src='data:audio/wav;base64,'+btoa(String.fromCharCode(...b));}
+    if(Snd.el.paused){const p=Snd.el.play();if(p)p.catch(()=>{});}},
+  // 着信やロックで中断された音を戻す。動いているはずなのに時計が止まっている時は入れ直す
+  wake(){const ac=Snd.ac;if(!ac)return;if(ac.state!=='running'){const p=ac.resume();if(p)p.catch(()=>{});return;}
+    if(Snd.wk)return;Snd.wk=1;const t=ac.currentTime;setTimeout(()=>{Snd.wk=0;if(ac.state==='running'&&ac.currentTime===t&&!document.hidden)ac.suspend().then(()=>ac.resume()).catch(()=>{});},500);},
+  unlock(){Snd.session();if(Snd.ac){Snd.wake();return;}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=Snd.ac=new A();
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.connect(ac.destination);
     Snd.mus=ac.createGain();Snd.sfx=ac.createGain();Snd.mus.connect(comp);Snd.sfx.connect(comp);
     const n=ac.sampleRate*1.9,ir=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6);}
     Snd.rev=ac.createConvolver();Snd.rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.32;Snd.rev.connect(rg);rg.connect(Snd.mus);
     const nb=Snd.nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
     const pw=duty=>{const re=new Float32Array(24),im=new Float32Array(24);for(let i=1;i<24;i++)im[i]=2/(i*Math.PI)*Math.sin(i*Math.PI*duty);return ac.createPeriodicWave(re,im);};Snd.p25=pw(.25);Snd.p50=pw(.5);
-    Snd.vol();setInterval(()=>Snd.tick(),60);if(Snd.want){const w=Snd.want;Snd.want=null;Snd.bgm(w);}},
+    Snd.wake();Snd.vol();setInterval(()=>Snd.tick(),60);if(Snd.want){const w=Snd.want;Snd.want=null;Snd.bgm(w);}},
   vol(){if(!Snd.ac)return;Snd.mus.gain.value=(G.cfg.bgm??7)/10*.75;Snd.sfx.gain.value=(G.cfg.se??7)/10*.8;},
   bgm(n){if(Snd.want===n)return;Snd.want=n;if(!Snd.ac)return;const t=Snd.ac.currentTime;if(Snd.cur){const g=Snd.cur.g;g.gain.setTargetAtTime(0,t,.12);setTimeout(()=>g.disconnect(),900);Snd.cur=null;}
     if(!n||!SONGS[n])return;const s=compile(n),g=Snd.ac.createGain(),v=Snd.ac.createGain();g.connect(Snd.mus);v.gain.value=['harp','cave','pad'].includes(SONGS[n].st)?.8:.35;v.connect(Snd.rev);g.connect(v);Snd.cur={s,g,i:0,t0:t+.12};},

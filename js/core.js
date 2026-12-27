@@ -75,7 +75,7 @@ function initInput(){
   addEventListener('keydown',e=>{Snd.unlock();const k=KEY[e.code];if(k){e.preventDefault();if(!e.repeat)In.set(k,1);}});
   addEventListener('keyup',e=>{const k=KEY[e.code];if(k)In.set(k,0);});
   addEventListener('blur',()=>{for(const k in In.d){In.src[k]={};In.d[k]=false;}});
-  addEventListener('pointerdown',()=>Snd.unlock());
+  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')Snd.unlock();});
 }
 function pollPad(){if(!navigator.getGamepads)return;for(const p of navigator.getGamepads()){if(!p)continue;const b=i=>p.buttons[i]&&p.buttons[i].pressed,ax=p.axes;
   const m={up:b(12)||ax[1]<-.5,down:b(13)||ax[1]>.5,left:b(14)||ax[0]<-.5,right:b(15)||ax[0]>.5,ok:b(0)||b(1)&&false,cancel:b(1),dash:b(2)||b(3),L:b(4),R:b(5)};
