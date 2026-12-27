@@ -10,7 +10,7 @@ function touchBox(w,h){const s=getComputedStyle($id('safe')),n=k=>parseFloat(s[k
   // 横持ち：右に決定・キャンセルの列を確保し、残りいっぱいに画面を出す
   const R=a.r+82,k=Math.min((w-R-a.l)/W,h/H),cw=W*k,mid=(w-cw)/2,left=w-mid-cw>=R?mid:Math.max(a.l,w-R-cw);document.body.style.setProperty('--cr',Math.round(a.r+Math.max(5,Math.min(28,(w-a.r-left-cw-72)/2)))+'px');return{w:cw,h,left,top:(h-H*k)/2};}
 const tcPos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];};
-function tcMode(){const a=UI.active;if(a)return a instanceof List?'list':a instanceof TargetL?'target':'v'in a?'qty':'ok';return scene===F&&!F.ev?'field':'none';}
+function tcMode(){const a=UI.active;if(a)return a.nm?'none':a instanceof List?'list':a instanceof TargetL?'target':'v'in a?'qty':'ok';return scene===F&&!F.ev?'field':'none';}
 // 一覧の何番目に触れているか（はみ出しは -1）
 function tcRow(l,x,y){if(x<l.x-4||x>l.x+l.w+4)return-1;const t=l.y+l.pad-1+(l.title?13:0)-2,r=Math.floor((y-t)/l.rh),n=l.items.length;if(y<l.y-3||y>l.y+l.h+3)return-1;
   const c=clamp(Math.floor((x-l.x-9)/((l.w-14)/l.cols)),0,l.cols-1),i=(clamp(r,0,l.rows-1)+l.top)*l.cols+c;return i<n?i:-1;}
@@ -44,7 +44,7 @@ function touchTick(){if(!TOUCH)return;if(FR%20===0)tcWatch();if(Tc.vol&&!F.mv){T
   if(g&&g.m==='field'){tcStick(g.cx-g.sx,g.cy-g.sy,m==='field');const on=m==='field'&&(g.far>=12);st.style.display=on?'block':'none';if(on){st.style.transform=`translate(${g.sx-55}px,${g.sy-55}px)`;const x=g.cx-g.sx,y=g.cy-g.sy,q=Math.min(1,46/(Math.hypot(x,y)||1));st.firstElementChild.style.transform=`translate(${x*q}px,${y*q}px)`;}}
   else st.style.display='none';
   // キャンセルは常に出し、効かない場面では薄くする
-  const a0=UI.active,ex=tcExtras(),c=m==='field'?'メニュー':'キャンセル',dim=a0&&a0.cancel===false||scene===Title&&!(a0&&a0.cancel)||m==='none'&&scene===F,fd=scene===F&&!a0,key=[c,dim,fd,m,ex.join()].join('|');if(key===Tc.key)return;Tc.key=key;
+  const a0=UI.active,ex=tcExtras(),c=m==='field'?'メニュー':'キャンセル',dim=a0&&a0.cancel===false||scene===Title&&!(a0&&a0.cancel)||m==='none'&&scene===F&&!a0,fd=scene===F&&!a0,key=[c,dim,fd,m,ex.join()].join('|');if(key===Tc.key)return;Tc.key=key;
   const b=$id('bc');b.textContent=c;b.classList.toggle('dim',!!dim);document.body.classList.toggle('fd',fd);document.body.classList.toggle('qty',m==='qty');
   const R=$id('rail');R.textContent='';for(const[k,t]of ex){const e=document.createElement('div');e.className='b';e.textContent=t;e.addEventListener('pointerdown',v=>{v.preventDefault();v.stopPropagation();if(k==='vol'){if(tcMode()==='field'&&!F.mv){Snd.se('ok');F.run(volMenu);}else if(tcMode()==='field')Tc.vol=1;}else In.h[k]=1;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),120);});R.appendChild(e);}}
 function initTouch(){const wrap=$id('wrap');
@@ -58,6 +58,6 @@ function initTouch(){const wrap=$id('wrap');
   dp.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;Tc.dir=null;try{dp.setPointerCapture(pid);}catch(_){}mv(e);});dp.addEventListener('pointermove',e=>{if(e.pointerId===pid)mv(e);});for(const n of['pointerup','pointercancel'])dp.addEventListener(n,e=>{if(e.pointerId!==pid)return;pid=null;tcHold(null,null,'t');In.set('dash',0,'t');show();});
   // iOSは指を離した時にしか音を出す許可をくれない
   for(const n of['touchend','pointerup','click'])addEventListener(n,()=>Snd.unlock());for(const n of['contextmenu','gesturestart','dblclick'])addEventListener(n,e=>e.preventDefault());addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){Tc.g=null;for(const k in In.d){In.src[k]={};In.d[k]=false;}In.alt=null;In.wt=0;Tc.dir=null;if(scene===F&&F.m&&!F.ev&&!UI.active&&!F.mv&&G.party.length)saveGame(0,1);if(Snd.el)Snd.el.pause();if(Snd.ac)Snd.ac.suspend();}else Snd.wake();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){Tc.g=null;for(const k in In.d){In.src[k]={};In.d[k]=false;}In.alt=null;In.wt=0;Tc.dir=null;if(!UI.active){F.sv=1;F.auto();}if(Snd.el)Snd.el.pause();if(Snd.ac)Snd.ac.suspend();}else Snd.wake();});
   addEventListener('orientationchange',()=>setTimeout(resize,250));
   if('serviceWorker'in navigator&&(location.protocol==='https:'))navigator.serviceWorker.register('sw.js').catch(()=>{});}

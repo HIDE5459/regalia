@@ -72,7 +72,7 @@ const In={d:{},h:{},t:{},src:{},want:null,wt:0,alt:null,
   rep:k=>In.h[k]||(In.d[k]&&In.t[k]>16&&In.t[k]%4===0),
   post(){In.h={};for(const k in In.d)if(In.d[k])In.t[k]=(In.t[k]||0)+1;}};
 function initInput(){
-  addEventListener('keydown',e=>{Snd.unlock();const k=KEY[e.code];if(k){e.preventDefault();if(!e.repeat)In.set(k,1);}});
+  addEventListener('keydown',e=>{Snd.unlock();if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Escape'&&!e.isComposing)In.set('cancel',1);return;}const k=KEY[e.code];if(k){e.preventDefault();if(!e.repeat)In.set(k,1);}});
   addEventListener('keyup',e=>{const k=KEY[e.code];if(k)In.set(k,0);});
   addEventListener('blur',()=>{for(const k in In.d){In.src[k]={};In.d[k]=false;}});
   addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')Snd.unlock();});

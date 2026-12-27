@@ -8,24 +8,26 @@ const F={ev:0,shake:0,flash:0,flashC:'#fff',wx:[],p:{x:0,y:0,dir:'down',ox:0,oy:
   setPos(x,y){F.p.x=x;F.p.y=y;F.p.ox=F.p.oy=0;F.mv=null;},
   reload(){F.m=F.build(F.m.id);},
   music(){Snd.bgm(F.m.id==='world'?(G.veh==='air'?'sky':G.veh==='ship'?'sea':'field'):F.m.mus);},
-  async go(map,x,y,dir,nofade){F.ev++;if(!nofade)await fade(1,12);const old=F.m&&F.m.n;F.m=F.build(map);F.setPos(x,y);F.p.dir=dir||F.p.dir;F.wx=[];PT.L=[];G.map=map;F.steps=F.newSteps();scene=F;F.music();if(F.m.n!==old)F.banner={t:0,s:F.m.n};saveGame(0,1);if(!nofade)await fade(0,12);F.ev--;},
+  async go(map,x,y,dir,nofade){F.ev++;if(!nofade)await fade(1,12);const old=F.m&&F.m.n;F.m=F.build(map);F.setPos(x,y);F.p.dir=dir||F.p.dir;F.wx=[];PT.L=[];G.map=map;F.steps=F.newSteps();scene=F;F.music();if(F.m.n!==old)F.banner={t:0,s:F.m.n};F.sv=1;if(!nofade)await fade(0,12);F.ev--;},
   newSteps(){return rr(Math.floor(F.m.rate*.6),Math.floor(F.m.rate*1.7));},
   npc:id=>F.m.npcs.find(n=>n.id===id),addNpc(o){F.m.npc(o);},delNpc(id){F.m.npcs=F.m.npcs.filter(n=>n.id!==id);},
   face(id,d){(id==='player'?F.p:F.npc(id)).dir=d;},
   async walk(id,path,sp=15){const a=id==='player'?F.p:F.npc(id);for(const c of path){const d={u:'up',d:'down',l:'left',r:'right'}[c],[dx,dy]=DV[d];a.dir=d;a.wk=1;a.x+=dx;a.y+=dy;a.ox=-dx*16;a.oy=-dy*16;await tween(sp,t=>{a.ox=-dx*16*(1-t);a.oy=-dy*16*(1-t);});a.ox=a.oy=0;a.wk=0;}},
-  async run(fn){F.ev++;try{await fn();}catch(e){if(e!==ABORT)console.error(e);}F.ev--;},
+  async run(fn){F.ev++;try{await fn();}catch(e){if(e!==ABORT)console.error(e);}F.ev--;F.sv=1;},
+  // オートセーブ：イベントの途中では記録せず、操作できる状態に戻った時に行う（途中の状態を残すと話が進まなくなる）
+  auto(){if(!F.sv||F.ev||scene!==F||!F.m||!G.party.length||!G.prog)return;F.sv=0;if(!saveGame(0,1)&&!F.svNG){F.svNG=1;F.banner={t:0,s:'記録できません'};}},
   pass(x,y,npcs=true){const m=F.m;if(x<0||y<0||x>=m.w||y>=m.h)return false;if(m.solid(x,y))return false;if(npcs)for(const n of m.npcs)if(!n.hid&&n.x===x&&n.y===y)return false;return true;},
   update(){F.fr++;if(F.shake>0)F.shake--;if(F.flash>0)F.flash--;if(F.banner&&++F.banner.t>150)F.banner=null;F.weather();
     for(const n of F.m.npcs){n.t++;if(n.wander&&!F.ev&&!n.wk&&n.t>90&&rnd(70)===0){if(n.hx===undefined){n.hx=n.x;n.hy=n.y;}const d=pick(Object.keys(DV)),x=n.x+DV[d][0],y=n.y+DV[d][1];n.dir=d;if(Math.abs(x-n.hx)<3&&Math.abs(y-n.hy)<3&&F.pass(x,y)&&!(F.p.x===x&&F.p.y===y)&&!F.m.warps[x+','+y]&&!(F.mv&&F.mv.x===x&&F.mv.y===y)){n.x=x;n.y=y;n.wk=1;n.ox=-DV[d][0]*16;n.oy=-DV[d][1]*16;tween(22,t=>{n.ox=-DV[d][0]*16*(1-t);n.oy=-DV[d][1]*16*(1-t);}).then(()=>n.wk=0);}}}
     const p=F.p;
     if(F.mv){const v=F.mv;v.t+=1/v.sp;if(v.t>=1){p.x=v.x;p.y=v.y;p.ox=p.oy=0;F.mv=null;F.onStep(v);}else{p.ox=(v.x-p.x)*16*v.t;p.oy=(v.y-p.y)*16*v.t;}if(F.mv)return;}
-    if(F.ev||UI.active||F!==scene)return;
+    if(F.ev||UI.active||F!==scene)return;F.auto();
     if(In.hit('ok')){F.action();return;}
     if(In.hit('cancel')){Snd.se('ok');F.run(mainMenu);return;}
     if(In.hit('R')&&F.m.id==='world'){F.showMap=!F.showMap;Snd.se('cur');}
     // 最後に押した向きを優先。歩いている間の短いタップも覚えておき、次の1歩に使う
     let d=In.want&&(In.d[In.want]||In.wt>0)?In.want:null;if(!d)for(const k in DV)if(In.d[k]){d=k;break;}
-    if(!d)return;In.wt=0;F.tryMove(d);
+    if(!d){if(F.sd){F.sd=0;F.sv=1;}return;}In.wt=0;F.tryMove(d);
     // 壁に当たったら、指が傾いている側へ滑らせる（人や宝箱の前では止まる）
     const a=In.alt;if(!F.mv&&a&&In.d[d]&&!G.veh){const x=p.x+DV[d][0],y=p.y+DV[d][1];if(!F.m.npcs.some(n=>!n.hid&&n.x===x&&n.y===y)&&!F.m.chests.some(c=>c.x===x&&c.y===y)&&F.m.at(x,y)!=='C'&&F.pass(p.x+DV[a][0],p.y+DV[a][1]))F.tryMove(a);}},
   tryMove(d){const p=F.p,[dx,dy]=DV[d],x=p.x+dx,y=p.y+dy,w=F.m.id==='world';p.dir=d;if(dx)p.sx=dx;let sp=(In.d.dash!==!!G.cfg.dash)?8:14;
@@ -33,7 +35,7 @@ const F={ev:0,shake:0,flash:0,flashC:'#fff',wx:[],p:{x:0,y:0,dir:'down',ox:0,oy:
     if(w&&G.veh==='ship'){const c=F.m.at(x,y);if(x<1||y<1||x>=F.m.w-1||y>=F.m.h-1)return;if(c==='~'){F.mv={x,y,t:0,sp:7};return;}if(F.pass(x,y)){G.veh=null;F.music();F.mv={x,y,t:0,sp:14};}return;}
     if(w&&G.ship&&G.ship.x===x&&G.ship.y===y){F.mv={x,y,t:0,sp:14,board:1};return;}
     if(F.pass(x,y))F.mv={x,y,t:0,sp};},
-  onStep(v){const p=F.p,k=p.x+','+p.y,m=F.m;G.steps=(G.steps||0)+1;
+  onStep(v){const p=F.p,k=p.x+','+p.y,m=F.m;G.steps=(G.steps||0)+1;F.sd=1;if(G.steps%6===0)F.sv=1;
     if(v.board){F.board();return;}
     if(m.id==='world'&&G.veh){G.ship.x=p.x;G.ship.y=p.y;}
     const wp=m.warps[k];if(wp&&!G.veh){Snd.se(wp.st?'stairs':wp.door?'door':'stairs');F.run(()=>F.go(wp.map,wp.x,wp.y,wp.dir));return;}
