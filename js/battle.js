@@ -1,5 +1,5 @@
 'use strict';
-const EXP_RATE=5,ABP_RATE=5;
+const EXP_RATE=5,ABP_RATE=5,GOLD_RATE=10;
 // ===== ATB戦闘 =====
 let B=null;
 const EPOS={1:[[112,136]],2:[[74,112],[146,140]],3:[[52,104],[128,116],[76,146]],4:[[48,102],[122,102],[70,144],[148,144]]};
@@ -199,8 +199,8 @@ class Battle{
       case'nova':for(let i=0;i<44;i++){const a=R()*TAU,v=1+R()*3;A({x:x+Math.cos(a)*50,y:y+Math.sin(a)*50,vx:-Math.cos(a)*2.4,vy:-Math.sin(a)*2.4,l:20,s:3,c:'#ffb0f0'});A({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:34,t:-20,s:7,c:['#ff40a0','#ffa040','#ffffff'][rnd(3)],r:1});}A({x,y,l:26,t:-18,s:14,gr:4,r:1,c:'#ffffff'});break;
     }}
   async fx(k,T,o={}){const se={punch:'hit',needle:'slash',poison:'dark',drain:'dark',nova:'meteor',claw:'hit'}[k]||k;Snd.se(se);if(['quake','meteor','nova'].includes(k)||o.z>1)this.shake=36;for(const t of T)this.fxAt(k,t,o);await wait({slash:8,punch:8,heal:22,buff:18,debuff:20,needle:22,bolt:16}[k]||30);}
-  // ---- 勝利 ----（難易度を下げるため、経験値とABPに倍率をかける）
-  async victory(){for(const u of this.ps){u.air=0;u.a=1;u.dy=0;u.st={};}await wait(this.es.some(e=>e.boss)?120:40);if(this.o.cont)return;Snd.bgm('win');this.winp=1;let ex=0,g=0,ab=0;const dr=[];for(const e of this.es){ex+=e.m.exp*EXP_RATE;g+=Math.floor(e.m.g*1.6);ab+=e.m.abp*ABP_RATE;if(e.m.drop&&Math.random()<(e.boss?1:.22))dr.push(e.m.drop);}
+  // ---- 勝利 ----（難易度を下げるため、経験値・ABP・お金に倍率をかける）
+  async victory(){for(const u of this.ps){u.air=0;u.a=1;u.dy=0;u.st={};}await wait(this.es.some(e=>e.boss)?120:40);if(this.o.cont)return;Snd.bgm('win');this.winp=1;let ex=0,g=0,ab=0;const dr=[];for(const e of this.es){ex+=e.m.exp*EXP_RATE;g+=Math.floor(e.m.g*1.6)*GOLD_RATE;ab+=e.m.abp*ABP_RATE;if(e.m.drop&&Math.random()<(e.boss?1:.22))dr.push(e.m.drop);}
     G.gold=Math.min(9999999,G.gold+g);const S=(t)=>say(null,t,{top:1,auto:0});if(ex)await S(`${ex}の経験値と ${ab}ABP、${g}ゴルドを 手に入れた！`);for(const i of dr){addItem(i,1);await S(`${IT[i].n} を 手に入れた！`);}
     for(const u of this.ps)if(u.alive){const c=u.c;c.exp+=ex;const l0=c.lv;while(c.lv<99&&c.exp>=expAt(c.lv+1))c.lv++;if(c.lv>l0){const o=u.mhp,om=u.mmp,s=stats(c);u.mhp=s.mhp;u.mmp=s.mmp;u.hp=Math.min(s.mhp,u.hp+s.mhp-o);u.mp=Math.min(s.mmp,u.mp+s.mmp-om);Snd.se('lvl');await S(`${u.n}は レベル${c.lv}に上がった！\n最大HP +${s.mhp-o}　最大MP +${s.mmp-om}`);}
         if(c.job!=='free'){const j=c.jobs[c.job]||(c.jobs[c.job]={abp:0,lv:0}),A=JOBS[c.job].ab;j.abp+=ab;while(j.lv<A.length&&j.abp>=A[j.lv][1]){j.abp-=A[j.lv][1];const k=A[j.lv][0];j.lv++;if(!c.learned.includes(k))c.learned.push(k);Snd.se('learn');await S(`${u.n}は アビリティ「${ABI[k].n}」を 習得した！`+(j.lv>=A.length?`\n★ ${JOBS[c.job].n}を 極めた！`:''));}}}
