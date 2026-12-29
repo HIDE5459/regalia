@@ -3,7 +3,7 @@
 const Title={t:0,update(){Title.t++;if(Title.t%5===0)PT.add({x:W/2+rnd(120)-60,y:150,vy:-.5-Math.random()*.6,vx:(Math.random()-.5)*.3,l:90,s:1.8,c:pick(['#60ffb0','#50a8ff','#ff7050','#ffd050'])});},
   draw(){const t=Title.t,b=battleBG('void');C.imageSmoothingEnabled=true;C.drawImage(b,0,0,b.width,b.height,0,0,W,H);C.fillStyle='rgba(6,4,30,.45)';C.fillRect(0,0,W,H);
     const cs=['#60ffb0','#50a8ff','#ff6040','#ffd050'];cs.forEach((c,i)=>{const a=t*.008+i*TAU/4,x=W/2+Math.cos(a)*138,y=136+Math.sin(a)*13,s=1+Math.sin(a)*.25;glow(x,y,36*s,c,.55);const q=hex(c);const f=(p,k)=>{C.fillStyle=css(k);C.beginPath();p.forEach(([u,v],j)=>C[j?'lineTo':'moveTo'](x+u*s,y+v*s));C.closePath();C.fill();};f([[0,-15],[-7,-4],[0,13]],mix(q,[255,255,255],.6));f([[0,-15],[7,-4],[0,13]],mix(q,[0,0,40],.12));});
-    PT.draw();spr(logo(),W/2-160,34);if(!(UI.active instanceof List)&&!(UI.active&&UI.active.nm)&&!SV.n&&!UI.L.some(l=>l instanceof Msg)&&t%60<42)txt('決定キー（Z / Enter）を押してください',W/2,172,{al:'center',s:10});txt('移動:矢印/WASD　決定:Z/Enter　メニュー・戻る:X/Esc　ダッシュ:Shift',W/2,204,{al:'center',s:7.5,c:'#98a4d0'});}};
+    PT.draw();spr(logo(),W/2-160,34);if(!(UI.active instanceof List)&&!(UI.active&&UI.active.nm)&&!SV.n&&!UI.L.some(l=>l instanceof Msg)&&t%60<42)txt('決定キー（J / Enter）を押してください',W/2,172,{al:'center',s:10});txt('移動:矢印/WASD　決定:J/Enter　キャンセル:K/Esc　メニュー:スペース　ダッシュ:Shift',W/2,204,{al:'center',s:7.5,c:'#98a4d0'});}};
 // ロゴ：書体が届く前に描いたものは、届いたら描き直す
 let _logo,_logoK;
 function logo(){const f=document.fonts,ok=!!(f.check&&f.check('800 40px "Shippori Mincho"','晶')&&f.check('600 9px Cinzel','R'));if(_logo&&_logoK===ok)return _logo;_logoK=ok;const w=320,h=88,c=hiCanvas(w,h,8),g=c.getContext('2d');g.scale(8,8);g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';

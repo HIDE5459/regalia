@@ -23,7 +23,7 @@ const F={ev:0,shake:0,flash:0,flashC:'#fff',wx:[],p:{x:0,y:0,dir:'down',ox:0,oy:
     if(F.mv){const v=F.mv;v.t+=1/v.sp;if(v.t>=1){p.x=v.x;p.y=v.y;p.ox=p.oy=0;F.mv=null;F.onStep(v);}else{p.ox=(v.x-p.x)*16*v.t;p.oy=(v.y-p.y)*16*v.t;}if(F.mv)return;}
     if(F.ev||UI.active||F!==scene)return;F.auto();
     if(In.hit('ok')){F.action();return;}
-    if(In.hit('cancel')){Snd.se('ok');F.run(mainMenu);return;}
+    if(In.hit('menu')||In.hit('cancel')){Snd.se('ok');F.run(mainMenu);return;}
     if(In.hit('R')&&F.m.id==='world'){F.showMap=!F.showMap;Snd.se('cur');}
     // 最後に押した向きを優先。歩いている間の短いタップも覚えておき、次の1歩に使う
     let d=In.want&&(In.d[In.want]||In.wt>0)?In.want:null;if(!d)for(const k in DV)if(In.d[k]){d=k;break;}

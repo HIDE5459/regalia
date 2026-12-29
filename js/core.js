@@ -40,7 +40,7 @@ let cv,C,S=3,FR=0;
 let TOUCH=false;const PHONE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
 function resize(){const d=window.devicePixelRatio||1,b=TOUCH?touchBox(innerWidth,innerHeight):{w:innerWidth,h:innerHeight},k=Math.min(b.w/W,b.h/H);S=clamp(Math.round(k*d),2,8);cv.width=W*S;cv.height=H*S;cv.style.width=Math.floor(W*k)+'px';cv.style.height=Math.floor(H*k)+'px';if(TOUCH){cv.style.left=b.left+'px';cv.style.top=b.top+'px';}}
 // タッチ操作の時だけ差し替える案内文
-const TT={'決定キー（Z / Enter）を押してください':'画面にタッチしてスタート','移動:矢印/WASD　決定:Z/Enter　メニュー・戻る:X/Esc　ダッシュ:Shift':'指で引いて移動（大きく引くとダッシュ）　軽くタッチで話す・調べる','決定:早送り　戻る:スキップ':'決定を押し続けて早送り　キャンセルでスキップ','決定: 着陸':'タッチで着陸','決定: 飛空艇に乗る':'タッチで飛空艇に乗る','← にげる　→ ぼうぎょ　Shift 交代':'','L/R 交代':'','Shift: 最強装備　L/R: 交代':'','←→ 全体/単体':'','←→で変更':'◀ ▶をタッチ・音量はなぞって変更','↑↓±1 ←→±10':'数を決めて画面をタッチ'};
+const TT={'決定キー（J / Enter）を押してください':'画面にタッチしてスタート','移動:矢印/WASD　決定:J/Enter　キャンセル:K/Esc　メニュー:スペース　ダッシュ:Shift':'指で引いて移動（大きく引くとダッシュ）　軽くタッチで話す・調べる','決定:早送り　戻る:スキップ':'決定を押し続けて早送り　キャンセルでスキップ','決定: 着陸':'タッチで着陸','決定: 飛空艇に乗る':'タッチで飛空艇に乗る','← にげる　→ ぼうぎょ　Shift 交代':'','L/R 交代':'','Shift: 最強装備　L/R: 交代':'','←→ 全体/単体':'','←→で変更':'◀ ▶をタッチ・音量はなぞって変更','↑↓±1 ←→±10':'数を決めて画面をタッチ'};
 function spr(img,x,y,o={}){if(!img)return;C.save();C.imageSmoothingEnabled=!!o.smooth;if(o.a!==undefined)C.globalAlpha=clamp(o.a,0,1);if(o.add)C.globalCompositeOperation='lighter';
   const s=o.s||1,w=iw(img),h=ih(img);if(img.lw){C.imageSmoothingEnabled=true;C.imageSmoothingQuality='medium';}C.translate(x+w/2*s,y+h/2*s);if(o.rot)C.rotate(o.rot);C.scale(o.flip?-s:s,s*(o.sy||1));C.drawImage(img,-w/2,-h/2,w,h);C.restore();}
 const iw=i=>i.lw||i.width,ih=i=>i.lh||i.height;
@@ -65,7 +65,7 @@ let _hand;
 function hand(x,y,a=1){if(!_hand)_hand=obj(18,14,(k,g)=>(g.translate(18,0),g.scale(-1,1),k).r(12.4,3,5,8,'#5078e0',{q:1}).s('M13 3.6Q10 2.4 7.6 3.2L6.4 3.6L1.6 3.8Q.4 4 .4 5T1.6 6.2L6 6.4Q4.6 7 5 8.2Q4.6 9.6 6 10Q6.2 11.4 7.8 11.4Q10.6 11.8 13 10.8Z','#ffffff',{sd:.22,ol:.7}).l('M6 6.4H9M5.4 8.4H8.6M6 10.1H8.6','#8088b0',.5));
   spr(_hand,x-14+Math.sin(FR*.15)*.9,y-1,{a,s:.9});}
 // ----- 入力 -----
-const KEY={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyZ:'ok',Enter:'ok',Space:'ok',KeyX:'cancel',Escape:'cancel',Backspace:'cancel',ShiftLeft:'dash',ShiftRight:'dash',KeyC:'dash',KeyQ:'L',KeyE:'R'};
+const KEY={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyZ:'ok',Enter:'ok',KeyJ:'ok',Space:'menu',KeyK:'cancel',KeyX:'cancel',Escape:'cancel',Backspace:'cancel',ShiftLeft:'dash',ShiftRight:'dash',KeyC:'dash',KeyQ:'L',KeyE:'R'};
 const In={d:{},h:{},t:{},src:{},want:null,wt:0,alt:null,
   set(k,on,src='kb'){const s=In.src[k]||(In.src[k]={});if(on)s[src]=1;else delete s[src];const v=Object.keys(s).length>0;if(v&&!In.d[k]){In.h[k]=1;In.t[k]=0;if(k==='up'||k==='down'||k==='left'||k==='right'){In.want=k;In.wt=16;}}In.d[k]=v;},
   hit:k=>!!In.h[k],
